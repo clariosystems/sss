@@ -1,0 +1,200 @@
+<script type="text/javascript">
+        var gk_isXlsx = false;
+        var gk_xlsxFileLookup = {};
+        var gk_fileData = {};
+        function filledCell(cell) {
+          return cell !== '' && cell != null;
+        }
+        function loadFileData(filename) {
+        if (gk_isXlsx && gk_xlsxFileLookup[filename]) {
+            try {
+                var workbook = XLSX.read(gk_fileData[filename], { type: 'base64' });
+                var firstSheetName = workbook.SheetNames[0];
+                var worksheet = workbook.Sheets[firstSheetName];
+
+                // Convert sheet to JSON to filter blank rows
+                var jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1, blankrows: false, defval: '' });
+                // Filter out blank rows (rows where all cells are empty, null, or undefined)
+                var filteredData = jsonData.filter(row => row.some(filledCell));
+
+                // Heuristic to find the header row by ignoring rows with fewer filled cells than the next row
+                var headerRowIndex = filteredData.findIndex((row, index) =>
+                  row.filter(filledCell).length >= filteredData[index + 1]?.filter(filledCell).length
+                );
+                // Fallback
+                if (headerRowIndex === -1 || headerRowIndex > 25) {
+                  headerRowIndex = 0;
+                }
+
+                // Convert filtered JSON back to CSV
+                var csv = XLSX.utils.aoa_to_sheet(filteredData.slice(headerRowIndex)); // Create a new sheet from filtered array of arrays
+                csv = XLSX.utils.sheet_to_csv(csv, { header: 1 });
+                return csv;
+            } catch (e) {
+                console.error(e);
+                return "";
+            }
+        }
+        return gk_fileData[filename] || "";
+        }
+        </script><!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>System Breach</title>
+  <style>
+    body, html {
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background: #000;
+      font-family: 'Courier New', monospace;
+      color: #0f0;
+      user-select: none;
+    }
+    .container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: #000;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: left;
+      padding: 20px;
+      box-sizing: border-box;
+    }
+    .terminal {
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.9);
+      border: 2px solid #0f0;
+      padding: 10px;
+      overflow: hidden;
+      position: relative;
+    }
+    .output {
+      font-size: 0.9em;
+      line-height: 1.2em;
+      color: #0f0;
+      text-shadow: 0 0 5px #0f0;
+      animation: glitch 0.5s infinite;
+    }
+    .alert {
+      color: #f00;
+      font-size: 1.2em;
+      text-shadow: 0 0 10px #f00;
+      animation: pulse 1s infinite;
+      margin-bottom: 10px;
+    }
+    .command {
+      opacity: 0.8;
+      margin: 5px 0;
+    }
+    .glitch-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(transparent, rgba(0, 255, 0, 0.1), transparent);
+      animation: scanline 2s linear infinite;
+      pointer-events: none;
+    }
+    @keyframes glitch {
+      0% { transform: translate(0); }
+      20% { transform: translate(-2px, 2px); }
+      40% { transform: translate(2px, -2px); }
+      60% { transform: translate(-1px, 1px); }
+      80% { transform: translate(1px, -1px); }
+      100% { transform: translate(0); }
+    }
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+      100% { transform: scale(1); }
+    }
+    @keyframes scanline {
+      0% { transform: translateY(-100%); }
+      100% { transform: translateY(100%); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="terminal">
+      <div class="glitch-overlay"></div>
+      <div class="output" id="output">
+        <div class="alert">>>> SYSTEM BREACH INITIATED <<<</div>
+        <div class="alert">UNAUTHORIZED ACCESS: BRO_HAXOR_420</div>
+        <div class="command">[*] Bypassing kernel security...</div>
+        <div class="command">[*] Injecting payload: shadow_rootkit</div>
+        <div class="command">[*] Exfiltrating /data/user/contacts.db...</div>
+        <div class="command">[*] Encrypting /storage/emulated/0/DCIM...</div>
+        <div id="dynamic"></div>
+      </div>
+    </div>
+  </div>
+  <script>
+    // Dynamic terminal output
+    const dynamicEl = document.getElementById('dynamic');
+    const commands = [
+      '[*] Uploading to C2 server: 192.168.1.1:1337...',
+      '[*] Escalating privileges: root access granted',
+      '[*] Dumping /system/memory... 87% complete',
+      '[*] Overriding bootloader...',
+      '[*] Transmitting credentials to darknet...',
+      '[*] Initiating remote shell: /bin/sh'
+    ];
+    let cmdIndex = 0;
+    const addCommand = () => {
+      const cmd = document.createElement('div');
+      cmd.className = 'command';
+      cmd.textContent = commands[cmdIndex % commands.length];
+      dynamicEl.appendChild(cmd);
+      cmdIndex++;
+      if (dynamicEl.childNodes.length > 5) {
+        dynamicEl.removeChild(dynamicEl.firstChild);
+      }
+    };
+    setInterval(addCommand, 2000);
+
+    // Request fullscreen
+    document.addEventListener('DOMContentLoaded', () => {
+      const elem = document.documentElement;
+      if (elem.requestFullscreen) {
+        elem.requestFullscreen().catch(err => console.log('Fullscreen failed:', err));
+      }
+    });
+
+    // Block back button
+    history.pushState(null, null, location.href);
+    window.onpopstate = () => history.pushState(null, null, location.href);
+
+    // Auto-exit after 60 seconds
+    setTimeout(() => {
+      const output = document.getElementById('output');
+      output.innerHTML = `
+        <div class="alert">>>> PRANK EXECUTED BY BRO_HAXOR_420 <<<</div>
+        <div class="command">SYSTEM INTACT. NO DATA HARMED.</div>
+        <div class="command">>>> GOTCHA! <<<</div>
+      `;
+      setTimeout(() => {
+        if (document.exitFullscreen) {
+          document.exitFullscreen().catch(err => console.log('Exit fullscreen failed:', err));
+        }
+        window.location.href = 'https://giphy.com/gifs/laughing-prank-gotcha-3o7TKtnb4tTLrWShHy';
+      }, 2000);
+    }, 60000);
+
+    // Creepy sound (mobile browsers may block)
+    const audio = new Audio('https://www.myinstants.com/media/sounds/creepy-glitch.mp3');
+    audio.loop = true;
+    audio.play().catch(err => console.log('Audio failed:', err));
+  </script>
+</body>
+</html>
